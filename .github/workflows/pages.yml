@@ -15,6 +15,9 @@ on:
 
 permissions:
   contents: read
+  # Артефакты прогона читаются через API: по ним deploy ищет свежую выкладку
+  # (см. шаг «Resolve pages artifact name»).
+  actions: read
   pages: write
   id-token: write
 
@@ -55,11 +58,30 @@ jobs:
           # Имя с номером попытки: при повторном запуске job'а artifact
           # прошлой попытки остаётся в том же run, и deploy-pages падал бы
           # с «Multiple artifacts named github-pages». Своё имя у каждой
-          # попытки разводит их, а deploy-pages берёт именно наше.
+          # попытки разводит их, а нужное выбирает шаг ниже.
           name: github-pages-${{ github.run_attempt }}
+
+      # «Re-run failed jobs» прогоняет заново только упавшие шаги: загрузки
+      # артефакта второй попытки не будет, и deploy-pages по имени
+      # `github-pages-2` его не найдёт, хотя выкладка лежит в прогоне от первой
+      # попытки. Поэтому имя берём не из выражения, а из самого прогона — самый
+      # свежий артефакт Pages.
+      - name: Resolve pages artifact name
+        id: pages_artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '[.artifacts[] | select(.name | startswith("github-pages"))] | sort_by(.created_at) | last | .name // empty)'"
+          if [ -z "$name" ]; then
+            echo "::error::В прогоне нет артефакта Pages — перезапустите job целиком"
+            exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
 
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
         with:
-          artifact_name: github-pages-${{ github.run_attempt }}
+          artifact_name: ${{ steps.pages_artifact.outputs.name }}
