@@ -73,7 +73,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           name="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
-            --jq '[.artifacts[] | select(.name | startswith("github-pages"))] | sort_by(.created_at) | last | .name // empty)'"
+            --jq '[.artifacts[] | select(.name | startswith("github-pages"))] | sort_by(.created_at) | last | .name // empty')"
           if [ -z "$name" ]; then
             echo "::error::В прогоне нет артефакта Pages — перезапустите job целиком"
             exit 1
