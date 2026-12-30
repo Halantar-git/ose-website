@@ -148,19 +148,19 @@
         <article class="card">
           <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 2 5.5 2 5.5H4s2-1 2-5.5Z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></svg></div>
           <h3>One alert queue</h3>
-          <p>The server owns the queue, not the OBS page: Twitch, DonationAlerts and the Wheel feed one stream. Pause, "show now", merging donations from the same viewer — and the pause survives a restart.</p>
+          <p>The server owns the queue, not the OBS page: Twitch, DonationAlerts, DonateX and the Wheel feed one stream. Pause, "show now", merging donations from the same viewer — and the pause survives a restart.</p>
         </article>
 
         <article class="card">
           <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5Z"/><path d="M4 12.5 12 17l8-4.5"/><path d="M4 16.5 12 21l8-4.5"/></svg></div>
           <h3>Scenes and remotes</h3>
-          <p>Full-screen scenes for start, break, just chatting, ending, the wheel and polls. Control from your phone with Web Remote, the Stream Deck plugin and OBS WebSocket; a clip and a stream marker are one button away in the toolbar.</p>
+          <p>Full-screen scenes for start, break, just chatting, ending, the wheel and polls. Control from your phone with Web Remote, the Stream Deck plugin and OBS WebSocket; the remote also drives the soundboard, polls, the slot machine and the DonateX queue, and a clip and a stream marker are one button away in the toolbar.</p>
         </article>
 
         <article class="card">
           <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6.1 6.1l11.8 11.8M17.9 6.1 6.1 17.9"/><circle cx="12" cy="12" r="2.2"/></svg></div>
           <h3>Wheel and giveaways</h3>
-          <p>Viewers join with a chat command or by hand, elimination mode drops one at a time, and the wheel spins at your speed and volume. Giveaway presets and a ready-made Fortune Wheel scene ship with the app.</p>
+          <p>Viewers join with a chat command or by hand, elimination mode drops one at a time, and the wheel spins at your speed and volume. Giveaway presets and a ready-made Fortune Wheel scene ship with the app. For playful donation outcomes there is a Slot machine with reels of your own captions.</p>
         </article>
 
         <article class="card">
@@ -184,7 +184,7 @@
         <article class="card">
           <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 4.5 6.8v5.4c0 4 3.1 7.2 7.5 8.3 4.4-1.1 7.5-4.3 7.5-8.3V6.8L12 3.5Z"/><path d="M9.3 12.2l2 2 3.5-4"/></svg></div>
           <h3>Local and private</h3>
-          <p>The Rust server (tokio + axum) runs on your own machine: settings, history and tokens stay local. What leaves are requests to Twitch, DonationAlerts and YouTube and — if you enable guest cameras — signaling and WebRTC media (a direct P2P link reveals your IP to the peer). Tokens are encrypted by the OS credential store, and settings are written atomically with backups.</p>
+          <p>The Rust server (tokio + axum) runs on your own machine: settings, history and tokens stay local. What leaves are requests to Twitch, DonationAlerts, DonateX and YouTube and — if you enable guest cameras — signaling and WebRTC media (a direct P2P link reveals your IP to the peer). Tokens are encrypted by the OS credential store, and settings are written atomically with backups.</p>
         </article>
 
         <article class="card">
@@ -226,7 +226,11 @@
           <li class="chip">Mic visualizer</li>
           <li class="chip">Wheel of Fortune</li>
           <li class="chip">Viewer giveaway</li>
+          <li class="chip">Slot machine</li>
           <li class="chip">Polls</li>
+          <li class="chip">Soundboard</li>
+          <li class="chip">Donation music</li>
+          <li class="chip">DonateX AI character</li>
           <li class="chip">Custom widget</li>
         </ul>
       </div>
@@ -355,8 +359,8 @@
           <p>In Settings → Guest cameras create an invite for a slot and send the link to the guest — they paste it into OSE and you press Allow. On a LAN the connection is direct; over the internet you need a signaling service, but the media still goes directly. If either side sits behind a symmetric NAT or CGNAT (mobile internet), the direct path will not form: the TURN fields are there, but no relay is bundled — you need your own server, for example coturn. A VPN gets in the way too: its exit usually behaves as a symmetric NAT.</p>
         </details>
         <details>
-          <summary>Do I need Twitch and DonationAlerts accounts?</summary>
-          <p>Chat is read anonymously — the channel name is enough. Alerts for follows, subscriptions, bits and donations need your own apps: a Client ID and Client Secret from dev.twitch.tv and donationalerts.com, plus authorization. Posting to chat also needs Twitch connected.</p>
+          <summary>Do I need Twitch, DonationAlerts and DonateX accounts?</summary>
+          <p>Chat is read anonymously — the channel name is enough. Alerts for follows, subscriptions, bits and donations need your own apps: a Client ID and Client Secret from dev.twitch.tv and donationalerts.com, plus authorization. Donations can also come through DonateX: paste its external token in Settings → DonateX and alerts, the goal, music and the AI character start working. Posting to chat also needs Twitch connected.</p>
         </details>
         <details>
           <summary>Where are the settings and the history stored?</summary>
@@ -364,7 +368,7 @@
         </details>
         <details>
           <summary>Donations are not arriving — where do I look?</summary>
-          <p>At the "DA" panel in the toolbar: connection state, token health, quick actions and a live log for DonationAlerts alone. The "Fetch missed" button is there too — it needs the <code>oauth-donation-index</code> scope, and tokens issued earlier do not get it, so the app has to be deleted and created again in the DonationAlerts dashboard.</p>
+          <p>At the "Donate" panel in the toolbar: connection state, token health, quick actions and a shared live log for DonationAlerts and DonateX with a service tag. For DonateX there are also queue buttons — skip the current donation, clear the queue and skip the music widget track (an external token in Settings → DonateX is required). The DonationAlerts "Fetch missed" button is there too — it needs the <code>oauth-donation-index</code> scope, and tokens issued earlier do not get it, so the app has to be deleted and created again in the DonationAlerts dashboard.</p>
         </details>
         <details>
           <summary>Will the overlay show up over a full-screen game?</summary>
